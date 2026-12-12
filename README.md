@@ -4,19 +4,21 @@ Collect race editions in Bangladesh and summarize their distribution by year, ho
 
 ## Run the pipeline
 
-Install Python 3.10 or later and run these commands from the repository root. The pipeline uses the Python standard library.
+Install Python 3.10 or later and run these PowerShell commands from the repository root to create and use the virtual environment. The pipeline uses the Python standard library.
 
 ```powershell
-python -m bd_running_data
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m bd_running_data
 ```
 
 The default run uses three historical seed records and works offline. With an internet connection, import past and forthcoming editions from the configured [AIMS race pages](https://aims-worldrunning.org/directory.html):
 
 ```powershell
-python -m bd_running_data --live
+.\.venv\Scripts\python.exe -m bd_running_data --live
 ```
 
-The live run saves the downloaded HTML to `data/raw/`. To repeat the extraction from those snapshots, use `python -m bd_running_data --from-html data/raw`.
+The live run saves the downloaded HTML to `data/raw/`. To repeat the extraction from those snapshots, use `.\.venv\Scripts\python.exe -m bd_running_data --from-html data/raw`.
 
 ## Project layout
 
