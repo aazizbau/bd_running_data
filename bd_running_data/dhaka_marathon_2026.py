@@ -15,6 +15,7 @@ from urllib.request import Request, urlopen
 
 
 EVENT_NAME = 'Dhaka International Marathon - 2026'
+EVENT_DATE = '12 Dec 2026'
 EVENT_ID = '96217'
 SITE = 'https://rbantimingsolutions.com'
 RACES = {
@@ -89,7 +90,7 @@ def compile_csv(sources, race_files):
 
     buffer = io.StringIO(newline='')
     writer = csv.writer(buffer)
-    writer.writerow(['event_name', 'run_category', *RESULT_FIELDS])
+    writer.writerow(['event_name', 'event_date', 'run_category', *RESULT_FIELDS])
     counts = {}
     for race, filename in race_files.items():
         runners = json.loads(sources[filename])
@@ -99,7 +100,8 @@ def compile_csv(sources, race_files):
         if len({runner['bib'] for runner in runners}) != len(runners):
             raise ValueError(f'Duplicate bibs in the {label} standings')
         for runner in runners:
-            writer.writerow([EVENT_NAME, label, *(runner[field] for field in RESULT_FIELDS.values())])
+            results = [runner[field] for field in RESULT_FIELDS.values()]
+            writer.writerow([EVENT_NAME, EVENT_DATE, label, *results])
         counts[label] = len(runners)
     return buffer.getvalue().encode('utf-8-sig'), counts
 
