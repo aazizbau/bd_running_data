@@ -35,6 +35,16 @@ The exporter writes `data/processed/dhaka_international_marathon_2026_results.cs
 
 Run `python -m bd_running_data.dhaka_marathon_2026 --refresh` to download current standings and rebuild the CSV. Published results may change over time. Use `--raw-dir` and `--output` to save a refresh separately from an existing snapshot.
 
+## Export AIBA Sylhet National Marathon results
+
+From the repository root, run this command in the activated virtual environment.
+
+```powershell
+python -m bd_running_data.aiba_sylhet_marathon_2026
+```
+
+The exporter writes `data/processed/aiba_sylhet_national_marathon_2026_results.csv` in the same format as the Dhaka CSV. It includes the 21.1K, 10K, 10K (Students), and 1K standings from the [RBAN timing page](https://rbantimingsolutions.com/results/95674) for the 13 November 2026 event. Raw JSON is saved to `data/raw/aiba-sylhet-2026-*.json`. The exporter reuses those snapshots on subsequent runs. Add `--refresh` to fetch new standings.
+
 ## Project layout
 
 | Path | Purpose |
