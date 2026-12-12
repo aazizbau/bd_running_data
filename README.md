@@ -1,0 +1,40 @@
+# BD Running Data
+
+Collect race editions in Bangladesh and summarize their distribution by year, host city, and advertised distance. The initial dataset covers selected marathons and road races in Dhaka and Chattogram. Each event record includes links to its sources.
+
+## Run the pipeline
+
+Install Python 3.10 or later and run these commands from the repository root. The pipeline uses the Python standard library.
+
+```powershell
+python -m bd_running_data
+```
+
+The default run uses three historical seed records and works offline. With an internet connection, import past and forthcoming editions from the configured [AIMS race pages](https://aims-worldrunning.org/directory.html):
+
+```powershell
+python -m bd_running_data --live
+```
+
+The live run saves the downloaded HTML to `data/raw/`. To repeat the extraction from those snapshots, use `python -m bd_running_data --from-html data/raw`.
+
+## Project layout
+
+| Path | Purpose |
+| --- | --- |
+| `bd_running_data/` | AIMS extraction, dataset generation, and analysis |
+| `config/sources.json` | AIMS race URLs, stable series IDs, and city labels |
+| `data/seed/events.json` | Sourced historical records and manually verified distance details |
+| `data/raw/` | Downloaded source HTML, generated locally |
+| `data/processed/events.json` | Consolidated edition records, generated locally |
+| `reports/summary.md` | Counts by year, city, and distance, generated locally |
+
+## Add events and interpret counts
+
+To import another AIMS race, add its race page URL, host city or area, and a unique `series` ID to `config/sources.json`. Keep the ID stable if the sponsor or display name changes. For organizer pages or confirmed details missing from AIMS, add a sourced record to `data/seed/events.json` using the existing fields. Use `YYYY-MM-DD` for the local race date and numbers in kilometers for verified advertised distances. Use `[]` when distance data is unavailable.
+
+The pipeline combines records with the same series ID and date, preserving the curated name and distances when a seed record matches an imported edition. An edition can count once in several distance categories. The distance counts reflect the categories recorded so far. The live report includes forthcoming dates published by AIMS, which may change.
+
+## Publish the first commit
+
+After creating the local commit on `main` and connecting `origin` to [the GitHub repository](https://github.com/aazizbau/bd_running_data), publish it with `git push -u origin main`.

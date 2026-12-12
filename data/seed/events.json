@@ -1,0 +1,26 @@
+[
+  {
+    "series": "dhaka-international-marathon",
+    "name": "Dhaka International Marathon",
+    "date": "2025-02-08",
+    "city": "Dhaka",
+    "distances_km": [],
+    "source_urls": ["https://aims-worldrunning.org/races/10335.html"]
+  },
+  {
+    "series": "dhaka-25k",
+    "name": "Dhaka 25K",
+    "date": "2026-06-19",
+    "city": "Dhaka",
+    "distances_km": [25],
+    "source_urls": ["https://aims-worldrunning.org/races/10424.html"]
+  },
+  {
+    "series": "chattogram-international-marathon",
+    "name": "P2P Chattogram International Marathon",
+    "date": "2026-10-16",
+    "city": "Chattogram",
+    "distances_km": [1, 10.55, 21.095, 42.195],
+    "source_urls": ["https://activepulsebd.com/product/apcm2026/", "https://aims-worldrunning.org/races/20167.html"]
+  }
+]
