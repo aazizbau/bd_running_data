@@ -20,6 +20,21 @@ The default run uses three historical seed records and works offline. With an in
 
 The live run saves the downloaded HTML to `data/raw/`. To repeat the extraction from those snapshots, use `.\.venv\Scripts\python.exe -m bd_running_data --from-html data/raw`.
 
+## Export Dhaka International Marathon 2026 results
+
+From the repository root, activate the virtual environment and run the results exporter in PowerShell.
+
+```powershell
+. .\.venv\Scripts\Activate.ps1
+python -m bd_running_data.dhaka_marathon_2026
+```
+
+If PowerShell blocks activation scripts, run `.\.venv\Scripts\python.exe -m bd_running_data.dhaka_marathon_2026` directly.
+
+The exporter writes `data/processed/dhaka_international_marathon_2026_results.csv` with the published standings for Marathon, Half Marathon, 10K General, and 10K Veteran. It uses the timing provider's category list and four standings snapshots in `data/raw/dhaka-2026-*.json`. The first run downloads those files if any are missing. Subsequent runs use the saved snapshots and reproduce the same CSV offline.
+
+Run `python -m bd_running_data.dhaka_marathon_2026 --refresh` to download current standings and rebuild the CSV. Published results may change over time. Use `--raw-dir` and `--output` to save a refresh separately from an existing snapshot.
+
 ## Project layout
 
 | Path | Purpose |
@@ -27,7 +42,7 @@ The live run saves the downloaded HTML to `data/raw/`. To repeat the extraction 
 | `bd_running_data/` | AIMS extraction, dataset generation, and analysis |
 | `config/sources.json` | AIMS race URLs, stable series IDs, and city labels |
 | `data/seed/events.json` | Sourced historical records and manually verified distance details |
-| `data/raw/` | Downloaded source HTML, generated locally |
+| `data/raw/` | Downloaded source HTML and race standings JSON, generated locally |
 | `data/processed/events.json` | Consolidated edition records, generated locally |
 | `reports/summary.md` | Counts by year, city, and distance, generated locally |
 
