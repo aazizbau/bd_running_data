@@ -4,5 +4,6 @@ __pycache__/
 .env
 .env.*
 /data/raw/
-/data/processed/
+/data/processed/*
+!/data/processed/dhaka_international_marathon_2026_results.csv
 /reports/
