@@ -4,8 +4,10 @@ from pathlib import Path
 
 if __package__:
     from .rban import Event, run_export
+    from .rban_splits import split_columns
 else:
     from rban import Event, run_export
+    from rban_splits import split_columns
 
 
 EVENT = Event(
@@ -24,7 +26,7 @@ EVENT = Event(
 
 
 def main():
-    run_export(EVENT)
+    run_export(EVENT, enrich=split_columns)
 
 
 if __name__ == '__main__':

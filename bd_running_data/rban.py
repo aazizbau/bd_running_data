@@ -60,7 +60,7 @@ def fetch_with_windows_curl(url, headers):
     return response.stdout
 
 
-def download_sources(event, categories_file, race_files):
+def public_api_key(event):
     page = fetch(f'{SITE}/results/{event.id}?race={next(iter(event.races))}')
     client = re.search(rb'href="(/assets/apiClient-[\w-]+\.js)"', page)
     if not client:
@@ -69,7 +69,11 @@ def download_sources(event, categories_file, race_files):
     key = re.search(rb'\bPUBLIC-[0-9a-f-]+\b', bundle)
     if not key:
         raise ValueError('Could not find the public results API key')
-    api_key = key[0].decode('ascii')
+    return key[0].decode('ascii')
+
+
+def download_sources(event, categories_file, race_files):
+    api_key = public_api_key(event)
     sources = {
         categories_file: fetch(f'{SITE}/api/Event/GetEventRaceCategoriesByEventID/{event.id}', api_key),
     }
@@ -78,7 +82,7 @@ def download_sources(event, categories_file, race_files):
     return sources
 
 
-def compile_csv(event, sources, categories_file, race_files):
+def read_standings(event, sources, categories_file, race_files):
     categories = json.loads(sources[categories_file])
     if not isinstance(categories, list) or any(
         str(category['event_id']) != event.id for category in categories
@@ -88,10 +92,7 @@ def compile_csv(event, sources, categories_file, race_files):
     if labels != event.races:
         raise ValueError('The category feed did not match the configured races')
 
-    buffer = io.StringIO(newline='')
-    writer = csv.writer(buffer)
-    writer.writerow(['event_name', 'event_date', 'run_category', *RESULT_FIELDS])
-    counts = {}
+    standings = {}
     for race, filename in race_files.items():
         runners = json.loads(sources[filename])
         label = labels[race]
@@ -99,9 +100,21 @@ def compile_csv(event, sources, categories_file, race_files):
             raise ValueError(f'No standings found for {label}')
         if len({runner['bib'] for runner in runners}) != len(runners):
             raise ValueError(f'Duplicate bibs in the {label} standings')
+        standings[race] = runners
+    return standings
+
+
+def compile_csv(event, standings, extra_headers=(), extra_values=None):
+    buffer = io.StringIO(newline='')
+    writer = csv.writer(buffer)
+    writer.writerow(['event_name', 'event_date', 'run_category', *RESULT_FIELDS, *extra_headers])
+    counts = {}
+    for race, runners in standings.items():
+        label = event.races[race]
         for runner in runners:
             results = [runner[field] for field in RESULT_FIELDS.values()]
-            writer.writerow([event.name, event.date, label, *results])
+            extra = extra_values[str(runner['bib'])] if extra_values is not None else ()
+            writer.writerow([event.name, event.date, label, *results, *extra])
         counts[label] = len(runners)
     return buffer.getvalue().encode('utf-8-sig'), counts
 
@@ -118,7 +131,7 @@ def save_file(path, content):
             temporary.unlink(missing_ok=True)
 
 
-def run_export(event):
+def run_export(event, enrich=None):
     parser = argparse.ArgumentParser(description=f'Export {event.name} standings to one CSV.')
     parser.add_argument('--refresh', action='store_true', help='Download all standings again')
     parser.add_argument('--raw-dir', type=Path, default=RAW_DIR, help='Directory for source JSON files')
@@ -134,10 +147,12 @@ def run_export(event):
             sources = download_sources(event, categories_file, race_files)
         else:
             sources = {name: (args.raw_dir / name).read_bytes() for name in files}
-        csv_bytes, counts = compile_csv(event, sources, categories_file, race_files)
+        standings = read_standings(event, sources, categories_file, race_files)
         if download:
             for name, content in sources.items():
                 save_file(args.raw_dir / name, content)
+        extra = enrich(event, standings, args.raw_dir) if enrich is not None else ((), None)
+        csv_bytes, counts = compile_csv(event, standings, *extra)
         save_file(args.output, csv_bytes)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         parser.exit(1, f'Results export failed: {exc}\n')

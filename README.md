@@ -31,9 +31,11 @@ python -m bd_running_data.dhaka_marathon_2026
 
 If PowerShell blocks activation scripts, run `.\.venv\Scripts\python.exe -m bd_running_data.dhaka_marathon_2026` directly.
 
-The exporter writes `data/processed/dhaka_international_marathon_2026_results.csv` with the published standings for Marathon, Half Marathon, 10K General, and 10K Veteran. It uses the timing provider's category list and four standings snapshots in `data/raw/dhaka-2026-*.json`. The first run downloads those files if any are missing. Subsequent runs use the saved snapshots and reproduce the same CSV offline.
+The exporter writes `data/processed/dhaka_international_marathon_2026_results.csv` with the published standings for Marathon, Half Marathon, 10K General, and 10K Veteran. It adds the bib and the chip time and pace (`min/km`) for each recorded checkpoint and the finish. Checkpoint chip times are cumulative from the start. The `chip_time` column comes from the race standings. The `finish_chip_time` column comes from the runner's split table. Blank split cells mean the checkpoint did not apply to that category or the timing provider did not publish a reading for that runner.
 
-Run `python -m bd_running_data.dhaka_marathon_2026 --refresh` to download current standings and rebuild the CSV. Published results may change over time. Use `--raw-dir` and `--output` to save a refresh separately from an existing snapshot.
+The first run downloads missing standings snapshots to `data/raw/dhaka-2026-*.json` and missing runner details to `data/raw/dhaka-2026-runners/`. The first split download can take several minutes because the provider serves one response per bib. Rerun the same command after an interruption to continue from the saved responses. Subsequent runs can reproduce the CSV offline once the cache is complete.
+
+Run `python -m bd_running_data.dhaka_marathon_2026 --refresh` to download current standings and rebuild the CSV using the runner-detail cache. To download all details again, supply a new `--raw-dir`. Use `--output` to save that refresh as a separate CSV.
 
 ## Export AIBA Sylhet National Marathon results
 
